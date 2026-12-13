@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>Orca AI 工作台</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/office.css">
+  <link rel="stylesheet" href="/crew-art.css">
+  <script defer src="/crew-art.js"></script>
+  <script defer src="/office.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="brand" href="/" aria-label="Orca AI 工作台首頁">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Orca <strong>AI 工作台</strong></span>
+      </a>
+      <div class="top-status">
+        <span class="local">本機模式</span>
+        <span class="connection" id="connection" data-state="loading" role="status">連線中</span>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <section class="intro" aria-labelledby="overview-title">
+      <div>
+        <h1 id="overview-title">AI 辦公室</h1>
+        <p id="overview-description">點選角色，查看 Orca 工作區與任務摘要。</p>
+      </div>
+      <div class="last-sync">
+        <span>最近同步</span>
+        <time id="sync-time">—</time>
+        <small id="cadence">頁面開啟時每 5 秒更新</small>
+      </div>
+    </section>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div class="view-bar">
+      <div class="view-switch" role="group" aria-label="顯示方式">
+        <button id="show-office" type="button" aria-controls="office-view" aria-pressed="true">辦公室</button>
+        <button id="show-table" type="button" aria-controls="table-view" aria-pressed="false">工作區表格</button>
+      </div>
+      <button id="sync-office" class="office-refresh" type="button"><span aria-hidden="true">↻</span> 立即同步</button>
+    </div>
+    <section id="office-view" aria-label="AI 辦公室">
+      <div class="office-stage">
+        <img class="office-room" src="/office-room.svg" width="1100" height="610" alt="">
+        <div id="office-characters"></div>
+      </div>
+      <div id="office-roster" class="office-roster" aria-label="角色狀態"></div>
+      <div id="office-others" class="office-others" hidden></div>
+      <p class="office-source">資料來自 Orca CLI · 工作區以代號顯示，摘要以關鍵字推估。</p>
+    </section>
+    <div id="table-view" hidden>
+      <section class="cards" id="cards" aria-label="代理總覽"></section>
+      <section class="workspace-panel" aria-labelledby="workspace-title">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2 id="workspace-title">工作區</h2>
+          <span id="result-count" class="result-count">—</span>
+        </div>
+        <div class="filters">
+          <label class="search"><span class="sr-only">搜尋工作區、bot 或摘要</span><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" autocomplete="off" placeholder="搜尋代號或摘要"></label>
+          <label><span class="sr-only">篩選代理</span><select id="model"><option value="">全部代理</option><option value="claude">Claude</option><option value="codex">Codex</option><option value="antigravity">Antigravity</option><option value="other">其他代理</option></select></label>
+          <label><span class="sr-only">篩選狀態</span><select id="status"><option value="">全部狀態</option><option value="working">進行中</option><option value="waiting">等待中</option><option value="done">待命</option><option value="idle">閒置</option><option value="error">異常</option><option value="unknown">未知</option></select></label>
+          <label><span class="sr-only">篩選工作區類型</span><select id="owner"><option value="">全部工作區</option><option value="home">Bot 主頁</option><option value="project">專案工作區</option></select></label>
+          <button id="refresh" class="refresh" type="button" aria-label="立即同步" title="立即同步"><span aria-hidden="true">↻</span></button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Orca 工作區及代理活動</caption>
+          <thead>
+            <tr><th scope="col">工作區及歸屬</th><th scope="col">代理</th><th scope="col">任務與進度（推估）</th><th scope="col">狀態</th><th scope="col">最後活動</th></tr>
+          </thead>
+          <tbody id="workspace-rows"></tbody>
+        </table>
+        <p id="empty" class="empty">正在讀取 Orca 工作區…</p>
+      </div>
+      <footer class="panel-foot"><span>來源 <strong>Orca CLI</strong></span><span>工作區與 bot 以代號顯示，摘要以關鍵字推估。</span></footer>
+      </section>
+    </div>
+    <dialog id="office-detail" aria-labelledby="detail-title">
+      <div class="detail-head">
+        <h2 id="detail-title"></h2>
+        <button id="detail-close" type="button" aria-label="關閉任務摘要" autofocus>×</button>
+      </div>
+      <p id="detail-notice"></p>
+      <div id="detail-content"></div>
+      <button id="detail-table" type="button">在工作區表格查看</button>
+    </dialog>
+  </main>
+</body>
+</html>

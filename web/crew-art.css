@@ -1,0 +1,355 @@
+/* Q-version crew character art animations & state styling */
+
+.crew-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.crew-art .ca-character,
+.crew-art .ca-head,
+.crew-art .ca-arm-l,
+.crew-art .ca-arm-r,
+.crew-art .ca-hand-l,
+.crew-art .ca-hand-r,
+.crew-art .ca-tea-arm,
+.crew-art .ca-raise-arm,
+.crew-art .ca-panic-arm-l,
+.crew-art .ca-panic-arm-r,
+.crew-art .ca-steam-1,
+.crew-art .ca-steam-2,
+.crew-art .ca-spark-1,
+.crew-art .ca-spark-2,
+.crew-art .ca-spark-3,
+.crew-art .ca-kb-led,
+.crew-art .ca-wait-bubble,
+.crew-art .ca-wait-dot-1,
+.crew-art .ca-wait-dot-2,
+.crew-art .ca-wait-dot-3,
+.crew-art .ca-alert-badge,
+.crew-art .ca-zap-1,
+.crew-art .ca-zap-2,
+.crew-art .ca-sweat,
+.crew-art .ca-zzz-1,
+.crew-art .ca-zzz-2,
+.crew-art .ca-zzz-3,
+.crew-art .ca-star-pin {
+  transform-box: view-box;
+}
+
+/* ---------- Pivot origins in 200x200 SVG coordinates ---------- */
+.crew-art .ca-character {
+  transform-origin: 100px 180px;
+}
+
+.crew-art .ca-head {
+  transform-origin: 100px 118px;
+}
+
+.crew-art .ca-arm-l,
+.crew-art .ca-panic-arm-l {
+  transform-origin: 76px 132px;
+}
+
+.crew-art .ca-arm-r,
+.crew-art .ca-tea-arm,
+.crew-art .ca-raise-arm,
+.crew-art .ca-panic-arm-r {
+  transform-origin: 124px 132px;
+}
+
+.crew-art .ca-hand-l {
+  transform-origin: 83px 168px;
+}
+
+.crew-art .ca-hand-r {
+  transform-origin: 117px 168px;
+}
+
+.crew-art .ca-alert-badge {
+  transform-origin: 170px 26px;
+}
+
+.crew-art .ca-wait-bubble {
+  transform-origin: 32px 24px;
+}
+
+.crew-art .ca-zzz-1 {
+  transform-origin: 154px 48px;
+}
+
+.crew-art .ca-zzz-2 {
+  transform-origin: 169px 33px;
+}
+
+.crew-art .ca-zzz-3 {
+  transform-origin: 182px 20px;
+}
+
+/* ---------- Working: focused typing ---------- */
+.ca-state-working .ca-head {
+  animation: ca-working-head 0.96s ease-in-out infinite;
+}
+
+.ca-state-working .ca-arm-l {
+  animation: ca-working-arm 0.38s ease-in-out infinite;
+}
+
+.ca-state-working .ca-arm-r {
+  animation: ca-working-arm 0.38s ease-in-out -0.19s infinite;
+}
+
+.ca-state-working .ca-hand-l {
+  animation: ca-type-tap 0.38s ease-in-out infinite;
+}
+
+.ca-state-working .ca-hand-r {
+  animation: ca-type-tap 0.38s ease-in-out -0.19s infinite;
+}
+
+.ca-state-working .ca-kb-led {
+  animation: ca-led-blink 1.1s ease-in-out infinite;
+}
+
+.ca-state-working .ca-spark-1 {
+  animation: ca-spark-float 1.6s ease-out infinite;
+}
+
+.ca-state-working .ca-spark-2 {
+  animation: ca-spark-float 1.6s ease-out -0.55s infinite;
+}
+
+.ca-state-working .ca-spark-3 {
+  animation: ca-spark-float 1.6s ease-out -1.1s infinite;
+}
+
+/* ---------- Idle: cozy tea sipping ---------- */
+.ca-state-idle .ca-head {
+  animation: ca-idle-head 4.2s ease-in-out infinite;
+}
+
+.ca-state-idle .ca-tea-arm {
+  animation: ca-tea-sip 4.2s ease-in-out infinite;
+}
+
+.ca-state-idle .ca-steam-1 {
+  animation: ca-steam-rise 2.6s ease-in-out infinite;
+}
+
+.ca-state-idle .ca-steam-2 {
+  animation: ca-steam-rise 2.6s ease-in-out -1.3s infinite;
+}
+
+/* ---------- Waiting: raising hand ---------- */
+.ca-state-waiting .ca-head {
+  animation: ca-wait-head 2.4s ease-in-out infinite;
+}
+
+.ca-state-waiting .ca-raise-arm {
+  animation: ca-raise-wave 1.65s ease-in-out infinite;
+}
+
+.ca-state-waiting .ca-wait-bubble {
+  animation: ca-bubble-bob 2.2s ease-in-out infinite;
+}
+
+.ca-state-waiting .ca-wait-dot-1 {
+  animation: ca-dot-bounce 1.35s ease-in-out infinite;
+}
+
+.ca-state-waiting .ca-wait-dot-2 {
+  animation: ca-dot-bounce 1.35s ease-in-out 0.18s infinite;
+}
+
+.ca-state-waiting .ca-wait-dot-3 {
+  animation: ca-dot-bounce 1.35s ease-in-out 0.36s infinite;
+}
+
+/* ---------- Error: flustered / alert ---------- */
+.ca-state-error .ca-character {
+  animation: ca-error-jitter 1.5s ease-in-out infinite;
+}
+
+.ca-state-error .ca-panic-arm-l {
+  animation: ca-panic-left 0.62s ease-in-out infinite;
+}
+
+.ca-state-error .ca-panic-arm-r {
+  animation: ca-panic-right 0.62s ease-in-out infinite;
+}
+
+.ca-state-error .ca-alert-badge {
+  animation: ca-alert-pulse 0.92s ease-in-out infinite;
+}
+
+.ca-state-error .ca-zap-1 {
+  animation: ca-zap-flicker 0.85s steps(2, end) infinite;
+}
+
+.ca-state-error .ca-zap-2 {
+  animation: ca-zap-flicker 0.85s steps(2, end) -0.42s infinite;
+}
+
+.ca-state-error .ca-sweat {
+  animation: ca-sweat-drop 1.65s ease-in infinite;
+}
+
+/* ---------- Offline: peaceful snoozing ---------- */
+.ca-state-offline .ca-character {
+  opacity: 0.86;
+  filter: saturate(0.62) contrast(0.96);
+  animation: ca-offline-breathe 4.6s ease-in-out infinite;
+}
+
+.ca-state-offline .ca-head {
+  animation: ca-offline-nod 4.6s ease-in-out infinite;
+}
+
+.ca-state-offline .ca-zzz-1 {
+  animation: ca-zzz-drift 3.2s ease-in-out infinite;
+}
+
+.ca-state-offline .ca-zzz-2 {
+  animation: ca-zzz-drift 3.2s ease-in-out -1.05s infinite;
+}
+
+.ca-state-offline .ca-zzz-3 {
+  animation: ca-zzz-drift 3.2s ease-in-out -2.1s infinite;
+}
+
+/* ---------- Tool accent sparkle ---------- */
+.ca-tool-antigravity.ca-state-working .ca-star-pin,
+.ca-tool-antigravity.ca-state-waiting .ca-star-pin {
+  animation: ca-pin-twinkle 2.1s ease-in-out infinite;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes ca-working-head {
+  0%, 100% { transform: translateY(0) rotate(-0.8deg); }
+  50% { transform: translateY(1.8px) rotate(0.9deg); }
+}
+
+@keyframes ca-working-arm {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1.3px); }
+}
+
+@keyframes ca-type-tap {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(3.4px); }
+}
+
+@keyframes ca-led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes ca-spark-float {
+  0% { transform: translateY(3px) scale(0.82); opacity: 0.35; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-9px) scale(1.06); opacity: 0.15; }
+}
+
+@keyframes ca-idle-head {
+  0%, 100% { transform: rotate(-0.8deg) translateY(0); }
+  50% { transform: rotate(2.4deg) translateY(1px); }
+}
+
+@keyframes ca-tea-sip {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  45%, 60% { transform: rotate(-6.5deg) translateY(-3px); }
+}
+
+@keyframes ca-steam-rise {
+  0% { transform: translate(0, 3px); opacity: 0.25; }
+  45% { transform: translate(1.8px, -4px); opacity: 0.85; }
+  100% { transform: translate(-1.2px, -11px); opacity: 0.12; }
+}
+
+@keyframes ca-wait-head {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+@keyframes ca-raise-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8.5deg); }
+  55% { transform: rotate(4.5deg); }
+  80% { transform: rotate(-6deg); }
+}
+
+@keyframes ca-bubble-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5px); }
+}
+
+@keyframes ca-dot-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+  30% { transform: translateY(-2.8px); opacity: 1; }
+}
+
+@keyframes ca-error-jitter {
+  0%, 62%, 100% { transform: translateX(0); }
+  68% { transform: translateX(-1.8px); }
+  74% { transform: translateX(1.8px); }
+  80% { transform: translateX(-1.3px); }
+  86% { transform: translateX(1.2px); }
+  92% { transform: translateX(0); }
+}
+
+@keyframes ca-panic-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg); }
+}
+
+@keyframes ca-panic-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes ca-alert-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.11); }
+}
+
+@keyframes ca-zap-flicker {
+  0% { opacity: 1; }
+  50% { opacity: 0.32; }
+}
+
+@keyframes ca-sweat-drop {
+  0% { transform: translateY(0); opacity: 0.95; }
+  80% { transform: translateY(4.2px); opacity: 0.78; }
+  100% { transform: translateY(5px); opacity: 0.35; }
+}
+
+@keyframes ca-offline-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+@keyframes ca-offline-nod {
+  0%, 100% { transform: rotate(1.6deg); }
+  50% { transform: rotate(3.2deg); }
+}
+
+@keyframes ca-zzz-drift {
+  0% { transform: translate(0, 3px) scale(0.88); opacity: 0.3; }
+  45% { transform: translate(3px, -4px) scale(1); opacity: 0.9; }
+  100% { transform: translate(6px, -11px) scale(1.08); opacity: 0.18; }
+}
+
+@keyframes ca-pin-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+/* ---------- Reduced motion support ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .crew-art,
+  .crew-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
