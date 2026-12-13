@@ -4,9 +4,13 @@
 chrome-profile/
 edge-profile/
 browser-capture/
+/dashboard-desktop.png
+/dashboard-mobile.png
 
 # Dependencies
 node_modules/
+/web/office-3d.js
+/web/office-3d.css
 
 # Environment variables and secrets
 .env

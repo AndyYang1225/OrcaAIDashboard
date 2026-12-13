@@ -361,8 +361,13 @@ test('瀏覽器：Q 版辦公室狀態與互動', { skip: officeSkip, timeout: 1
     await until("document.querySelector('#connection')?.dataset.state === 'online'");
     await until(`document.querySelectorAll('#office-characters .office-character').length === ${tools.length}`);
 
-    await t.test('辦公室為預設檢視，三個工具各一個可點擊角色', async () => {
+    await t.test('預設載入 3D 辦公室並可切換回 Q 版 2D 辦公室，三個工具各一個可點擊角色', async () => {
+      assert.equal(await evaluate("document.querySelector('#office-3d-view').hidden"), false);
+      assert.equal(await evaluate("document.querySelector('#table-view').hidden"), true);
+      await realClick('#show-office');
+      await until("!document.querySelector('#office-view').hidden");
       assert.equal(await evaluate("document.querySelector('#office-view').hidden"), false);
+      assert.equal(await evaluate("document.querySelector('#office-3d-view').hidden"), true);
       assert.equal(await evaluate("document.querySelector('#table-view').hidden"), true);
       for (const model of tools) {
         const info = await evaluate(`(() => { const el = ${character(model)}; const r = el.getBoundingClientRect();

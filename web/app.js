@@ -1,5 +1,6 @@
 const refreshMs = 5_000;
 const staleMs = 15_000;
+const requestTimeoutMs = 16_000;
 const models = {
   claude: { label: 'Claude', glyph: '✳' },
   codex: { label: 'Codex', glyph: '⌘' },
@@ -10,23 +11,22 @@ const statuses = {
   working: '進行中', waiting: '等待中', idle: '閒置',
   done: '待命', error: '異常', unknown: '未知',
 };
+const detailStates = {
+  waiting: '待回應', error: '異常', working: '工作中', done: '待命', idle: '閒置正常', unknown: '狀態未知',
+};
 const get = (id) => document.getElementById(id);
 const fields = ['search', 'model', 'status', 'owner'].map(get);
-const office = connectOffice({
-  showTable(type) {
-    for (const field of fields) field.value = '';
-    get('model').value = type;
-    setView('table');
-    get('model').focus();
-  },
-});
 const clock = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
 const fullDate = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'medium', hourCycle: 'h23' });
 const relative = new Intl.RelativeTimeFormat('zh-TW', { numeric: 'auto' });
+
 let data;
 let failed = false;
 let pending = false;
 let timer;
+let currentView = '3d';
+let office3d = null;
+let lastInspectTarget = null;
 
 function node(tag, className, value) {
   const element = document.createElement(tag);
@@ -34,6 +34,79 @@ function node(tag, className, value) {
   if (value !== undefined) element.textContent = value;
   return element;
 }
+
+const office = connectOffice({
+  onInspect: clear3DDetail,
+  showTable(type) {
+    for (const field of fields) field.value = '';
+    if (type) get('model').value = type;
+    setView('table');
+    get('model').focus();
+  },
+});
+
+function clear3DDetail() {
+  get('detail-table').dataset.from3d = '';
+  lastInspectTarget = null;
+}
+
+function open3DDetail(actorInfo) {
+  lastInspectTarget = actorInfo;
+  const dialog = get('office-detail');
+  get('detail-title').textContent = `${actorInfo.fullName}`;
+  const notice = get('detail-notice');
+  const detail = actorInfo.detail;
+  const tasks = detail?.tasks ?? [];
+
+  if (actorInfo.isSimulation) {
+    notice.textContent = '目前為純瀏覽器 Simulation 忙碌日展示資料，不會寫入真實 Orca 狀態。';
+  } else if (actorInfo.kind === 'bot' && detail && !detail.configured) {
+    notice.textContent = '目前未在 Orca 讀取到此 Bot 的設定資料，狀態標示為未知。';
+  } else if (tasks.length === 0) {
+    notice.textContent = `${actorInfo.role} · 目前無進行中任務（閒置正常，在休息室待命）。`;
+  } else {
+    notice.textContent = `${actorInfo.role} · 任務與進度為短泛化隱私摘要，工作資料逾 10 分鐘自動視為過期回休息室。`;
+  }
+
+  const list = node('ul', 'detail-list');
+  for (const item of tasks) {
+    const row = node('li', 'detail-row');
+    const head = node('div', 'detail-row-head');
+    const stateLabel = item.workExpired ? '已過期（回休息室）' : (detailStates[item.status] ?? '未知');
+    head.append(node('strong', '', item.task), node('span', `detail-state ${item.status}`, stateLabel));
+    const meta = [`工作區 ${item.workspaceId}`];
+    if (item.model && models[item.model]) meta.push(models[item.model].label);
+    if (item.section) meta.push(item.section === 'home' ? 'Bot 主頁' : '專案工作區');
+    row.append(head, node('p', '', item.progress), node('small', '', meta.join(' · ')));
+    list.append(row);
+  }
+  get('detail-content').replaceChildren(list);
+
+  // Wire table button for 3D inspection
+  const tableBtn = get('detail-table');
+  tableBtn.dataset.from3d = 'true';
+  dialog.showModal();
+}
+
+get('detail-table').addEventListener('click', (event) => {
+  const target = lastInspectTarget;
+  if (!target) return;
+  clear3DDetail();
+  event.stopImmediatePropagation();
+  get('office-detail').close();
+  for (const field of fields) field.value = '';
+  if (target.kind === 'employee') {
+    get('model').value = target.id;
+  } else if (target.detail?.botAlias) {
+    get('search').value = target.detail.botAlias;
+  }
+  setView('table');
+}, true);
+
+get('office-detail').addEventListener('close', (event) => {
+  // A queued close from the previous detail can arrive after the dialog reopens.
+  if (!event.currentTarget.open) clear3DDetail();
+});
 
 function modelMark(type) {
   const icon = node('span', 'model-mark ' + type, models[type].glyph);
@@ -129,7 +202,8 @@ function workspaceRows(workspace) {
 }
 
 function renderConnection() {
-  const stale = data && Date.now() - data.sampledAt >= staleMs;
+  const aged = Boolean(data && Date.now() - data.sampledAt >= staleMs);
+  const stale = Boolean(data && (data.stale || aged));
   const connection = get('connection');
   const state = failed ? 'offline' : stale ? 'stale' : data ? 'online' : 'loading';
   const label = { offline: '連線中斷', stale: '資料已過期', online: '即時連線', loading: '連線中' }[state];
@@ -144,12 +218,14 @@ function renderConnection() {
   const notice = get('notice');
   const notices = [];
   if (failed) notices.push(data ? '目前無法讀取 Orca，畫面保留上次同步結果。' : '目前無法讀取 Orca，將自動重試。');
-  if (stale) notices.push('上次同步已超過 15 秒，資料已過期。');
+  if (aged) notices.push('上次同步已超過 15 秒，資料已過期。');
+  else if (data?.stale) notices.push('目前 Orca 回應逾時或暫時失敗，沿用上次同步結果（資料已過期）。');
   if (data?.partial) notices.push('Orca 回傳部分工作區，統計僅涵蓋已載入資料。');
   notice.hidden = !notices.length;
   const message = notices.join(' ');
   if (notice.textContent !== message) notice.textContent = message;
   office.update(data, state);
+  office3d?.update(data, state);
 }
 
 function renderTable() {
@@ -182,17 +258,31 @@ function render() {
 }
 
 function setView(view) {
-  const table = view === 'table';
-  get('office-view').hidden = table;
-  get('table-view').hidden = !table;
-  get('sync-office').hidden = table;
-  get('show-office').setAttribute('aria-pressed', String(!table));
-  get('show-table').setAttribute('aria-pressed', String(table));
-  get('overview-title').textContent = table ? 'AI 活動總覽' : 'AI 辦公室';
-  get('overview-description').textContent = table
-    ? '掌握 Orca 工作區的代理狀態與任務進度。'
-    : '點選角色，查看 Orca 工作區與任務摘要。';
-  if (table) renderTable();
+  currentView = view;
+  const is3d = view === '3d';
+  const is2d = view === 'office';
+  const isTable = view === 'table';
+
+  get('office-3d-view').hidden = !is3d;
+  get('office-view').hidden = !is2d;
+  get('table-view').hidden = !isTable;
+  get('sync-office').hidden = isTable;
+
+  get('show-office-3d').setAttribute('aria-pressed', String(is3d));
+  get('show-office').setAttribute('aria-pressed', String(is2d));
+  get('show-table').setAttribute('aria-pressed', String(isTable));
+
+  get('overview-title').textContent = is3d
+    ? '3D AI 辦公室'
+    : is2d ? 'AI 辦公室' : 'AI 活動總覽';
+  get('overview-description').textContent = is3d
+    ? '即時檢視本機 Orca 三大 Bot 分區與 AI 員工工作狀態，點選角色查看摘要。'
+    : is2d
+      ? '點選角色，查看 Orca 工作區與任務摘要。'
+      : '掌握 Orca 工作區的代理狀態與任務進度。';
+
+  office3d?.setVisible(is3d);
+  if (isTable) renderTable();
 }
 
 async function refresh() {
@@ -202,7 +292,7 @@ async function refresh() {
   get('refresh').classList.add('loading');
   get('sync-office').setAttribute('aria-busy', 'true');
   try {
-    const response = await fetch('/api/snapshot', { cache: 'no-store', signal: AbortSignal.timeout(4_800) });
+    const response = await fetch('/api/snapshot', { cache: 'no-store', signal: AbortSignal.timeout(requestTimeoutMs) });
     if (!response.ok) throw new Error('Orca unavailable');
     data = await response.json();
     failed = false;
@@ -223,12 +313,47 @@ function syncVisibility() {
   timer = setInterval(refresh, refreshMs);
 }
 
+function initOffice3D() {
+  if (office3d || typeof window.connectOffice3D !== 'function') return;
+  office3d = window.connectOffice3D({
+    container: get('office-3d-view'),
+    onInspectActor: open3DDetail,
+  });
+  const params = new URLSearchParams(window.location.search);
+  const wantSim = params.get('simulate') === '1';
+  if (wantSim) {
+    setView('3d');
+    office3d.setSimulation(true, { syncUrl: false });
+  } else {
+    office3d.setVisible(currentView === '3d');
+    if (data) renderConnection();
+  }
+}
+
 for (const field of fields) field.addEventListener(field.tagName === 'INPUT' ? 'input' : 'change', renderTable);
 get('refresh').addEventListener('click', refresh);
 get('sync-office').addEventListener('click', refresh);
+get('show-office-3d').addEventListener('click', () => setView('3d'));
 get('show-office').addEventListener('click', () => setView('office'));
 get('show-table').addEventListener('click', () => setView('table'));
 document.addEventListener('visibilitychange', syncVisibility);
 window.addEventListener('online', refresh);
+
+// Determine initial view from URL query params (?simulate=1 always opens 3D; ?view=2d|table|3d)
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const viewParam = params.get('view');
+  if (params.get('simulate') === '1') setView('3d');
+  else if (viewParam === '2d' || viewParam === 'office') setView('office');
+  else if (viewParam === 'table') setView('table');
+  else setView('3d');
+})();
+
+initOffice3D();
+if (!office3d) {
+  window.addEventListener('office3d:ready', initOffice3D, { once: true });
+  window.addEventListener('DOMContentLoaded', initOffice3D, { once: true });
+}
+
 render();
 syncVisibility();

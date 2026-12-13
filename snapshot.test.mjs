@@ -91,3 +91,74 @@ test('uses structured status and publishes only approved summary labels', () => 
   assert.deepEqual(rows[0].agents.map(({ status }) => status), ['working', 'done', 'idle', 'waiting', 'error']);
   assert.doesNotMatch(JSON.stringify(rows), /ABC123|secret-api-token|卡住/);
 });
+
+test('expires active work older than 10 minutes in office3d and keeps idle normal', () => {
+  const tenMinPlus = now - (10 * 60 * 1000 + 5_000);
+  const recent = now - 30_000;
+  const result = snapshot({
+    worktrees: [
+      workspace('game-wt', [
+        agent('stale-worker', 'claude', { state: 'working', updatedAt: tenMinPlus }),
+        agent('fresh-worker', 'antigravity', { state: 'working', updatedAt: recent }),
+      ], { bot: 'PoeSurvivor', lastActivityAt: recent }),
+    ],
+  }, 'test-key', null, {
+    now,
+    botList: [
+      { id: '1', name: 'AI工具視覺化', agent: 'codex', paused: false },
+      { id: '2', name: '遊戲訓練', agent: 'claude', paused: false },
+      { id: '3', name: 'PoeSurvivor', agent: 'codex', paused: false },
+    ],
+  });
+
+  const claude = result.office3d.employees.find((e) => e.key === 'claude');
+  const agy = result.office3d.employees.find((e) => e.key === 'antigravity');
+  assert.equal(claude.status, 'idle');
+  assert.equal(claude.workExpired, true);
+  assert.equal(claude.activeDepartment, null);
+  assert.equal(agy.status, 'working');
+  assert.equal(agy.activeDepartment, 'game');
+  assert.equal(result.office3d.stats.totalAgents, 2);
+  assert.equal(result.office3d.stats.working, 1);
+  assert.equal(result.office3d.stats.expired, 1);
+  assert.equal(result.office3d.quotaSource, null);
+});
+
+test('marks unconfigured bots unknown, detects real handoffs only on transitions, and never leaks unknown bots', () => {
+  const prev = new Map();
+  const botHomeSessions = new Map([['home-vision-1111-2222-3333-444455556666', '遊戲訓練']]);
+  const first = snapshot({
+    worktrees: [
+      home('priv-home', 'secret-private-bot', [agent('priv-agent', 'codex', { state: 'idle', updatedAt: now })]),
+      workspace('vision-wt', [
+        agent('worker-1', 'claude', {
+          state: 'idle',
+          updatedAt: now,
+          parentPaneKey: 'structured-agent-session-home-vision-1111-2222-3333-444455556666:pane',
+        }),
+      ]),
+    ],
+  }, 'test-key', null, { now, botHomeSessions, sessionStateOut: prev });
+
+  assert.equal(first.office3d.handoffs.length, 0);
+  assert.equal(first.office3d.departments.find((d) => d.key === 'ops').status, 'unknown');
+  assert.doesNotMatch(JSON.stringify(first), /secret-private-bot|priv-home/);
+
+  const second = snapshot({
+    worktrees: [
+      workspace('vision-wt', [
+        agent('worker-1', 'claude', {
+          state: 'working',
+          taskTitle: 'train vision detector',
+          updatedAt: now + 5000,
+          parentPaneKey: 'structured-agent-session-home-vision-1111-2222-3333-444455556666:pane',
+        }),
+      ]),
+    ],
+  }, 'test-key', null, { now: now + 5000, botHomeSessions, previousSessions: prev });
+
+  assert.equal(second.office3d.handoffs.length, 1);
+  assert.equal(second.office3d.handoffs[0].from, 'vision');
+  assert.equal(second.office3d.handoffs[0].to, 'claude');
+  assert.equal(second.office3d.handoffs[0].direction, 'dispatch');
+});

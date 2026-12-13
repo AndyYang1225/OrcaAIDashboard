@@ -1,0 +1,411 @@
+/* 3D Orca AI Office viewport, subtle HUD, low-contrast nameplates, and Simulation controls */
+
+#office-3d-view {
+  margin-bottom: 12px;
+}
+
+.office3d-shell {
+  position: relative;
+  width: 100%;
+  height: clamp(430px, 58vh, 590px);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #cdd6c7;
+  background: #e5e0d4;
+  box-shadow: 0 10px 28px rgba(36, 51, 44, 0.12);
+  isolation: isolate;
+}
+
+.office3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.office3d-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Top HUD */
+.office3d-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.office3d-hud-left,
+.office3d-hud-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.office3d-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #e9f2f0;
+  background: rgba(20, 30, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.office3d-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5eead4;
+  flex: 0 0 7px;
+}
+
+.office3d-pill[data-health="idle"] .dot {
+  background: #7ad8b4;
+}
+
+.office3d-pill[data-health="alert"] {
+  background: rgba(112, 28, 28, 0.9);
+  border-color: rgba(244, 134, 126, 0.65);
+  color: #ffe8e6;
+}
+
+.office3d-pill[data-health="alert"] .dot {
+  background: #ff7e75;
+}
+
+.office3d-sim-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fff6e5;
+  background: rgba(168, 96, 20, 0.92);
+  border: 1px solid rgba(255, 214, 140, 0.6);
+}
+
+.office3d-sim-exit {
+  border: 1px solid rgba(255, 240, 210, 0.5);
+  background: rgba(30, 22, 12, 0.38);
+  color: #fff8eb;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.office3d-sim-exit:hover {
+  background: rgba(30, 22, 12, 0.68);
+}
+
+/* Projected 2D character nameplates: small, low-contrast by default; hover/tap reveals full name */
+.office3d-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.office3d-nameplate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 33, 39, 0.54);
+  color: rgba(226, 234, 238, 0.78);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, padding 140ms ease, opacity 140ms ease;
+  will-change: transform;
+}
+
+.office3d-nameplate .np-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
+  background: #8fa6b2;
+}
+
+.office3d-nameplate[data-status="working"] .np-dot { background: #5eead4; }
+.office3d-nameplate[data-status="waiting"] .np-dot { background: #f4a261; }
+.office3d-nameplate[data-status="error"] .np-dot { background: #ef6b61; }
+.office3d-nameplate[data-status="done"] .np-dot,
+.office3d-nameplate[data-status="idle"] .np-dot { background: #9db8a9; }
+
+.office3d-nameplate .np-full {
+  display: none;
+}
+
+.office3d-nameplate:hover,
+.office3d-nameplate:focus-visible,
+.office3d-nameplate.is-hovered,
+.office3d-nameplate.is-expanded {
+  z-index: 10;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  background: rgba(18, 28, 34, 0.92);
+  color: #f3f9f8;
+  border-color: rgba(110, 231, 216, 0.65);
+  box-shadow: 0 4px 14px rgba(10, 18, 22, 0.35);
+}
+
+.office3d-nameplate:hover .np-short,
+.office3d-nameplate:focus-visible .np-short,
+.office3d-nameplate.is-hovered .np-short,
+.office3d-nameplate.is-expanded .np-short {
+  display: none;
+}
+
+.office3d-nameplate:hover .np-full,
+.office3d-nameplate:focus-visible .np-full,
+.office3d-nameplate.is-hovered .np-full,
+.office3d-nameplate.is-expanded .np-full {
+  display: inline;
+}
+
+/* Bottom control bar (camera presets + Simulate Work button) */
+.office3d-hud-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.office3d-cameras {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(20, 30, 36, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.office3d-cam-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cdd9df;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.office3d-cam-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.office3d-cam-btn[aria-pressed="true"] {
+  color: #132724;
+  background: #8ee6d5;
+}
+
+.office3d-sim-actions {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.office3d-sim-btn {
+  border: 1px solid rgba(110, 231, 216, 0.45);
+  background: rgba(20, 44, 46, 0.88);
+  color: #e6fbf8;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.office3d-sim-btn:hover {
+  background: rgba(31, 68, 70, 0.95);
+  border-color: rgba(110, 231, 216, 0.85);
+}
+
+.office3d-sim-btn[aria-pressed="true"] {
+  background: rgba(176, 102, 22, 0.94);
+  border-color: #ffd085;
+  color: #fff8eb;
+}
+
+/* Summary strip below the 3D stage */
+.office3d-roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 11px;
+}
+
+.office3d-dept-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid #dfdfd3;
+  background: #fffdf7;
+  text-align: left;
+  cursor: pointer;
+  color: #243930;
+}
+
+.office3d-dept-card:hover {
+  border-color: #9bb5a6;
+}
+
+.office3d-dept-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.office3d-dept-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 10px;
+}
+
+.office3d-dept-swatch.ops { background: #2a9d8f; }
+.office3d-dept-swatch.vision { background: #e76f51; }
+.office3d-dept-swatch.game { background: #38b28b; }
+
+.office3d-dept-state {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eff1e8;
+  color: #4b5e54;
+}
+
+.office3d-dept-card[data-status="working"] .office3d-dept-state {
+  background: #dff2e6;
+  color: #245c46;
+}
+
+.office3d-dept-card[data-status="waiting"] .office3d-dept-state {
+  background: #ffe9c4;
+  color: #7c4c18;
+}
+
+.office3d-dept-card[data-status="error"] .office3d-dept-state {
+  background: #fae0dc;
+  color: #8f3730;
+}
+
+.office3d-dept-meta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #54665c;
+}
+
+.office3d-footnote {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #56685d;
+  line-height: 1.4;
+}
+
+.office3d-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  background: #ece8dc;
+  color: #2b4036;
+  z-index: 6;
+}
+
+@media (max-width: 760px) {
+  .office3d-shell {
+    height: clamp(370px, 56vh, 500px);
+    border-radius: 14px;
+  }
+
+  .office3d-hud-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .office3d-hud-bottom {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .office3d-pill,
+  .office3d-sim-badge {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .office3d-cam-btn {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  .office3d-sim-btn {
+    padding: 6px 11px;
+    font-size: 11.5px;
+  }
+
+  .office3d-roster {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+}

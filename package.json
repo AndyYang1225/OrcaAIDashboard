@@ -1,0 +1,21 @@
+{
+  "name": "orca-ai-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "start": "node server.mjs",
+    "test": "npm run test:unit && node office-state-check.mjs && node office-3d-check.mjs && node --test office-3d-audit.mjs && node --test office-3d-unassigned.test.mjs",
+    "test:unit": "node --test --test-concurrency=1 snapshot.test.mjs server.test.mjs",
+    "test:2d": "node office-state-check.mjs",
+    "test:3d": "node office-3d-check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

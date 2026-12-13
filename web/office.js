@@ -1,4 +1,4 @@
-function connectOffice({ showTable }) {
+function connectOffice({ showTable, onInspect }) {
   const crew = [
     ['claude', 'Claude', '✳'],
     ['codex', 'Codex', '⌘'],
@@ -15,6 +15,7 @@ function connectOffice({ showTable }) {
   const symbols = { unknown: '?', loading: '連線中', empty: '無代理', stale: '過期', offline: '離線' };
   const priority = Object.keys(agentStates);
   const dialog = get('office-detail');
+  const detailTable = get('detail-table');
   let rooms = {};
   let connection = 'loading';
   let hasSnapshot = false;
@@ -35,7 +36,9 @@ function connectOffice({ showTable }) {
     signal.setAttribute('aria-hidden', 'true');
     button.append(art, signal);
     button.addEventListener('click', () => {
+      onInspect?.();
       selected = type;
+      detailKey = undefined;
       renderDetail(label);
       dialog.showModal();
     });
@@ -92,7 +95,7 @@ function connectOffice({ showTable }) {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
-  get('detail-table').addEventListener('click', () => {
+  detailTable.addEventListener('click', () => {
     dialog.close();
     showTable(selected);
   });
@@ -140,7 +143,9 @@ function connectOffice({ showTable }) {
     const attention = [waiting && `${waiting} 待處理`, errors && `${errors} 異常`].filter(Boolean);
     otherButton.textContent = [`其他代理 ${others.length}`, ...attention, '查看表格 ↗'].join(' · ');
     otherButton.classList.toggle('needs-attention', attention.length > 0);
-    if (dialog.open) renderDetail(crew.find(([type]) => type === selected)[1]);
+    if (dialog.open && selected && detailTable.dataset.from3d !== 'true') {
+      renderDetail(crew.find(([type]) => type === selected)[1]);
+    }
   }
 
   return { update };

@@ -23,9 +23,9 @@ h1 { font-size: clamp(32px, 3.9vw, 50px); letter-spacing: -.035em; }
 .last-sync time { color: #345448; font-size: 20px; }
 .notice { background: #fff1df; color: #754c23; border-color: #e5caa5; }
 
-.view-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 11px; }
+.view-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-bottom: 11px; }
 .view-switch { display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; background: #eeebe2; border: 1px solid #e2dfd3; }
-.view-bar button { min-height: 36px; padding: 5px 12px; font-size: 13px; font-weight: 650; }
+.view-bar button { min-height: 36px; padding: 5px 12px; font-size: 13px; font-weight: 650; white-space: nowrap; }
 .view-switch button { border: 1px solid transparent; border-radius: 6px; background: transparent; color: #536359; }
 .view-switch button:hover { color: #244b37; }
 .view-switch button[aria-pressed="true"] { background: #fffdf7; border-color: #dadcd0; color: #244b37; box-shadow: 0 1px 3px #24393012; }
@@ -118,6 +118,7 @@ h1 { font-size: clamp(32px, 3.9vw, 50px); letter-spacing: -.035em; }
   .topbar-inner { height: 55px; }
   .intro { padding-block: 19px 13px; gap: 10px; }
   .last-sync time { font-size: 16px; }
+  .view-bar button { padding: 5px 9px; font-size: 12px; min-height: 34px; }
   .office-stage { border-radius: 13px; }
   .character-signal { min-width: 20px; height: 17px; padding: 0 5px; font-size: 9px; }
   .office-roster { gap: 6px; margin-top: 7px; }

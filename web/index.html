@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="/app.css">
   <link rel="stylesheet" href="/office.css">
   <link rel="stylesheet" href="/crew-art.css">
+  <link rel="stylesheet" href="/office-3d.css">
   <script defer src="/crew-art.js"></script>
   <script defer src="/office.js"></script>
+  <script type="module" src="/office-3d.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -29,24 +31,26 @@
   <main class="frame">
     <section class="intro" aria-labelledby="overview-title">
       <div>
-        <h1 id="overview-title">AI 辦公室</h1>
-        <p id="overview-description">點選角色，查看 Orca 工作區與任務摘要。</p>
+        <h1 id="overview-title">3D AI 辦公室</h1>
+        <p id="overview-description">即時檢視本機 Orca 三大 Bot 分區與 AI 員工工作狀態，點選角色查看摘要。</p>
       </div>
       <div class="last-sync">
         <span>最近同步</span>
         <time id="sync-time">—</time>
-        <small id="cadence">頁面開啟時每 5 秒更新</small>
+        <small id="cadence">頁面開啟時每 5 秒同步 · 本機 5 分鐘心跳</small>
       </div>
     </section>
     <div id="notice" class="notice" role="status" hidden></div>
     <div class="view-bar">
       <div class="view-switch" role="group" aria-label="顯示方式">
-        <button id="show-office" type="button" aria-controls="office-view" aria-pressed="true">辦公室</button>
+        <button id="show-office-3d" type="button" aria-controls="office-3d-view" aria-pressed="true">3D 辦公室</button>
+        <button id="show-office" type="button" aria-controls="office-view" aria-pressed="false">Q 版 2D</button>
         <button id="show-table" type="button" aria-controls="table-view" aria-pressed="false">工作區表格</button>
       </div>
       <button id="sync-office" class="office-refresh" type="button"><span aria-hidden="true">↻</span> 立即同步</button>
     </div>
-    <section id="office-view" aria-label="AI 辦公室">
+    <section id="office-3d-view" aria-label="3D AI 辦公室"></section>
+    <section id="office-view" aria-label="Q 版 2D AI 辦公室" hidden>
       <div class="office-stage">
         <img class="office-room" src="/office-room.svg" width="1100" height="610" alt="">
         <div id="office-characters"></div>
